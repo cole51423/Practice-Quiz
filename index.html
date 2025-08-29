@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Practice Quiz</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2em; }
+    .question { margin-bottom: 1.5em; }
+    .correct { color: green; }
+    .incorrect { color: red; }
+    .solution { margin-top: 0.5em; font-size: 0.95em; }
+    #submit-btn { margin-top: 1em; }
+    input[type="number"] { width: 4em; margin-right: 1em; }
+  </style>
+</head>
+<body>
+  <h1>Practice Quiz</h1>
+  <form id="quiz-form">
+    <div id="questions-container"></div>
+    <div id="nav-btns">
+      <button type="button" id="prev-btn">Previous</button>
+      <button type="button" id="next-btn">Next</button>
+    </div>
+    <button type="submit" id="submit-btn" style="display:none;">Submit Answers</button>
+  </form>
+  <div id="results"></div>
+
+  <script>
+    // Fixed questions array
+    // Fixed questions array
+    const questions = [
+      {
+        text: "Look at the graph below. What is the slope of the line? Is it positive, negative, zero, or undefined?",
+        type: "slope-radio",
+        answer: 0,
+        solution: "The line shown has a positive slope."
+      },
+      {
+        text: "Look at the graph below. What is the slope of the line? Is it positive, negative, zero, or undefined?",
+        type: "slope-radio",
+        answer: 3,
+        solution: "The line shown is vertical, so its slope is undefined."
+      },
+      {
+        text: "Look at the graph below. Which of the following is the slope of the line shown?",
+        type: "multi-checkbox",
+        options: [
+          "1/8",
+          "-1/8",
+          "7/8",
+          "-7/8"
+        ],
+        answer: [0],
+        solution: "The line shown has a slope of 1/8."
+      },
+      {
+        text: "Look at the graph below. Which of the following is the slope of the line shown?",
+        type: "multi-checkbox",
+        options: [
+          "1",
+          "-1",
+          "8",
+          "-8"
+        ],
+        answer: [2],
+        solution: "The line shown has a slope of 8."
+      },
+      {
+        text: "Does the point (4, 6) lie on the line with slope 3/4 passing through (0, 3)?",
+        type: "yesno-radio",
+        options: ["Yes", "No"],
+        answer: 0,
+        solution: "Yes, (4, 6) lies on the line y = (3/4)x + 3."
+      }
+    ];
+
+    let currentQuestion = 0;
+    const answers = {
+      q0: null,
+      q1: null,
+      q2: [],
+      q3: [],
+      q4: null
+    };
+
+    function renderQuestion(idx) {
+  // End of renderQuestion
+}
+      const q = questions[idx];
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+      const div = document.createElement('div');
+      div.className = 'question';
+      if (idx === 0) {
+        div.innerHTML = `
+          <div><strong>Q${idx + 1}:</strong> ${questions[idx].text}</div>
+          <canvas id="graph-canvas" width="300" height="300" style="border:1px solid #ccc; margin:1em 0;"></canvas>
+          <div style="margin-top:1em;"><strong>Choose:</strong></div>
+          <div class="mc-options">
+            <label style="display:block; margin-bottom:0.5em;"><input type="radio" name="q0" value="0" ${answers.q0 === 0 ? 'checked' : ''}> Positive</label>
+            <label style="display:block; margin-bottom:0.5em;"><input type="radio" name="q0" value="1" ${answers.q0 === 1 ? 'checked' : ''}> Negative</label>
+            <label style="display:block; margin-bottom:0.5em;"><input type="radio" name="q0" value="2" ${answers.q0 === 2 ? 'checked' : ''}> Zero</label>
+            <label style="display:block; margin-bottom:0.5em;"><input type="radio" name="q0" value="3" ${answers.q0 === 3 ? 'checked' : ''}> Undefined</label>
+          </div>
+        `;
+        container.appendChild(div);
+        setTimeout(() => {
+          const canvas = document.getElementById('graph-canvas');
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Draw grid lines
+            ctx.strokeStyle = '#eee';
+            for (let i = -10; i <= 10; i++) {
+              ctx.beginPath();
+              ctx.moveTo(0, 150 - i*15);
+              ctx.lineTo(300, 150 - i*15);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(150 + i*15, 0);
+              ctx.lineTo(150 + i*15, 300);
+              ctx.stroke();
+            }
+            // Draw axes
+            ctx.strokeStyle = '#888';
+            ctx.beginPath();
+            ctx.moveTo(150, 0); ctx.lineTo(150, 300);
+            ctx.moveTo(0, 150); ctx.lineTo(300, 150);
+            ctx.stroke();
+            // Draw ticks
+            for (let i = -10; i <= 10; i++) {
+              ctx.beginPath();
+              ctx.moveTo(150 + i*15, 145); ctx.lineTo(150 + i*15, 155);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(145, 150 - i*15); ctx.lineTo(155, 150 - i*15);
+              ctx.stroke();
+            }
+            // Plot line y = 2x + 10
+            ctx.strokeStyle = '#0074D9';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = -10; x <= 10; x++) {
+              let y = 2*x + 10;
+              let cx = 150 + x*15;
+              let cy = 150 - y*15;
+              if (x === -10) ctx.moveTo(cx, cy);
+              else ctx.lineTo(cx, cy);
+            }
+            ctx.stroke();
+          }
+        }, 0);
+      } else if (idx === 1) {
+        div.innerHTML = `
+          <div><strong>Q${idx + 1}:</strong> ${questions[idx].text}</div>
+          <canvas id="graph-canvas" width="300" height="300" style="border:1px solid #ccc; margin:1em 0;"></canvas>
+          <div style="margin-top:1em;"><strong>Choose:</strong></div>
+          <div class="mc-options">
+            <label style="display:block; margin-bottom:0.5em;"><input type="radio" name="q1" value="0" ${answers.q1 === 0 ? 'checked' : ''}> Positive</label>
+            <label style="display:block; margin-bottom:0.5em;"><input type="radio" name="q1" value="1" ${answers.q1 === 1 ? 'checked' : ''}> Negative</label>
+            <label style="display:block; margin-bottom:0.5em;"><input type="radio" name="q1" value="2" ${answers.q1 === 2 ? 'checked' : ''}> Zero</label>
+            <label style="display:block; margin-bottom:0.5em;"><input type="radio" name="q1" value="3" ${answers.q1 === 3 ? 'checked' : ''}> Undefined</label>
+          </div>
+        `;
+        container.appendChild(div);
+        setTimeout(() => {
+          const canvas = document.getElementById('graph-canvas');
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Draw grid lines
+            ctx.strokeStyle = '#eee';
+            for (let i = -10; i <= 10; i++) {
+              ctx.beginPath();
+              ctx.moveTo(0, 150 - i*15);
+              ctx.lineTo(300, 150 - i*15);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(150 + i*15, 0);
+              ctx.lineTo(150 + i*15, 300);
+              ctx.stroke();
+            }
+            // Draw axes
+            ctx.strokeStyle = '#888';
+            ctx.beginPath();
+            ctx.moveTo(150, 0); ctx.lineTo(150, 300);
+            ctx.moveTo(0, 150); ctx.lineTo(300, 150);
+            ctx.stroke();
+            // Draw ticks
+            for (let i = -10; i <= 10; i++) {
+              ctx.beginPath();
+              ctx.moveTo(150 + i*15, 145); ctx.lineTo(150 + i*15, 155);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(145, 150 - i*15); ctx.lineTo(155, 150 - i*15);
+              ctx.stroke();
+            }
+            // Plot vertical line x = 5
+            ctx.strokeStyle = '#FF4136';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(150 + 5*15, 0);
+            ctx.lineTo(150 + 5*15, 300);
+            ctx.stroke();
+          }
+        }, 0);
+      } else if (questions[idx].type === "multi-checkbox") {
+        div.innerHTML = `
+          <div><strong>Q${idx + 1}:</strong> ${questions[idx].text}</div>
+          <canvas id="graph-canvas" width="300" height="300" style="border:1px solid #ccc; margin:1em 0;"></canvas>
+          <div class="mc-options" style="margin-top:1em;">
+            ${questions[idx].options.map((opt, i) => `
+              <label style="display:block; margin-bottom:0.5em;">
+                <input type="checkbox" name="q${idx}" value="${i}" ${answers['q'+idx] && answers['q'+idx].includes(i) ? 'checked' : ''}>
+                ${opt}
+              </label>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(div);
+        setTimeout(() => {
+          const canvas = document.getElementById('graph-canvas');
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Draw grid lines
+            ctx.strokeStyle = '#eee';
+            for (let i = -10; i <= 10; i++) {
+              ctx.beginPath();
+              ctx.moveTo(0, 150 - i*15);
+              ctx.lineTo(300, 150 - i*15);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(150 + i*15, 0);
+              ctx.lineTo(150 + i*15, 300);
+              ctx.stroke();
+            }
+            // Draw axes
+            ctx.strokeStyle = '#888';
+            ctx.beginPath();
+            ctx.moveTo(150, 0); ctx.lineTo(150, 300);
+            ctx.moveTo(0, 150); ctx.lineTo(300, 150);
+            ctx.stroke();
+            // Draw ticks
+            for (let i = -10; i <= 10; i++) {
+              ctx.beginPath();
+              ctx.moveTo(150 + i*15, 145); ctx.lineTo(150 + i*15, 155);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(145, 150 - i*15); ctx.lineTo(155, 150 - i*15);
+              ctx.stroke();
+            }
+            // Draw the line for each question
+            ctx.strokeStyle = idx === 2 ? '#2ECC40' : '#B10DC9';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (idx === 2) {
+              // Slope 1/8, y = (1/8)x
+              for (let x = -10; x <= 10; x++) {
+                let y = (1/8)*x;
+                let cx = 150 + x*15;
+                let cy = 150 - y*15;
+                if (x === -10) ctx.moveTo(cx, cy);
+                else ctx.lineTo(cx, cy);
+              }
+            } else if (idx === 3) {
+              // Slope 8, y = 8x/10 (scaled)
+              for (let x = -10; x <= 10; x++) {
+                let y = 8*x/10;
+                let cx = 150 + x*15;
+                let cy = 150 - y*15;
+                if (x === -10) ctx.moveTo(cx, cy);
+                else ctx.lineTo(cx, cy);
+              }
+            }
+            ctx.stroke();
+          }
+        }, 0);
+  }
+  else if (questions[idx].type === "yesno-radio") {
+        div.innerHTML = `
+          <div><strong>Q${idx + 1}:</strong> ${questions[idx].text}</div>
+          <canvas id="graph-canvas" width="300" height="300" style="border:1px solid #ccc; margin:1em 0;"></canvas>
+          <div class="mc-options" style="margin-top:1em;">
+            <label style="display:block; margin-bottom:0.5em;"><input type="radio" name="q${idx}" value="0" ${answers['q'+idx] === 0 ? 'checked' : ''}> Yes</label>
+            <label style="display:block; margin-bottom:0.5em;"><input type="radio" name="q${idx}" value="1" ${answers['q'+idx] === 1 ? 'checked' : ''}> No</label>
+          </div>
+        `;
+        container.appendChild(div);
+        setTimeout(() => {
+          const canvas = document.getElementById('graph-canvas');
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Draw grid lines
+            ctx.strokeStyle = '#eee';
+            for (let i = -10; i <= 10; i++) {
+              ctx.beginPath();
+              ctx.moveTo(0, 150 - i*15);
+              ctx.lineTo(300, 150 - i*15);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(150 + i*15, 0);
+              ctx.lineTo(150 + i*15, 300);
+              ctx.stroke();
+            }
+            // Draw axes
+            ctx.strokeStyle = '#888';
+            ctx.beginPath();
+            ctx.moveTo(150, 0); ctx.lineTo(150, 300);
+            ctx.moveTo(0, 150); ctx.lineTo(300, 150);
+            ctx.stroke();
+            // Draw ticks
+            for (let i = -10; i <= 10; i++) {
+              ctx.beginPath();
+              ctx.moveTo(150 + i*15, 145); ctx.lineTo(150 + i*15, 155);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(145, 150 - i*15); ctx.lineTo(155, 150 - i*15);
+              ctx.stroke();
+            }
+            // Plot line y = (3/4)x + 3
+            ctx.strokeStyle = '#FF851B';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = -10; x <= 10; x++) {
+              let y = (3/4)*x + 3;
+              let cx = 150 + x*15;
+              let cy = 150 - y*15;
+              if (x === -10) ctx.moveTo(cx, cy);
+              else ctx.lineTo(cx, cy);
+            }
+            ctx.stroke();
+            // Draw point (4,6)
+            ctx.fillStyle = '#FF4136';
+            let px = 150 + 4*15;
+            let py = 150 - 6*15;
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, 2*Math.PI);
+            ctx.fill();
+          }
+        }, 0);
+      }
+      // Show/hide navigation and submit buttons
+      document.getElementById('prev-btn').style.display = idx === 0 ? 'none' : '';
+      document.getElementById('next-btn').style.display = idx === questions.length - 1 ? 'none' : '';
+      document.getElementById('submit-btn').style.display = idx === questions.length - 1 ? '' : 'none';
+  // End of renderQuestion
+
+    // Save current answers before navigating
+    function saveAnswers(idx) {
+      if (idx === 0) {
+        const slopeRadio = document.querySelector('input[name="q0"]:checked');
+        answers.q0 = slopeRadio ? parseInt(slopeRadio.value) : null;
+      } else if (idx === 1) {
+        const slopeRadio = document.querySelector('input[name="q1"]:checked');
+        answers.q1 = slopeRadio ? parseInt(slopeRadio.value) : null;
+      } else if (questions[idx].type === "multi-checkbox") {
+        const checked = Array.from(document.querySelectorAll(`input[name="q${idx}"]:checked`)).map(cb => parseInt(cb.value));
+        answers['q'+idx] = checked;
+      } else if (questions[idx].type === "yesno-radio") {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        answers['q'+idx] = selected ? parseInt(selected.value) : null;
+      }
+    }
+
+    document.getElementById('prev-btn').addEventListener('click', function() {
+      saveAnswers(currentQuestion);
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion(currentQuestion);
+      }
+    });
+
+    document.getElementById('next-btn').addEventListener('click', function() {
+      saveAnswers(currentQuestion);
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion(currentQuestion);
+      }
+    });
+
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      saveAnswers(currentQuestion);
+      let score = 0;
+      let resultsHTML = "<h2>Results</h2>";
+      let recapHTML = "<h2>Recap</h2><ol>";
+
+      // Question 1
+      const q0Correct = answers.q0 === questions[0].answer;
+      resultsHTML += `
+        <div>
+          <strong>Q1:</strong> 
+          <span class="${q0Correct ? 'correct' : 'incorrect'}">
+            ${q0Correct ? 'Correct!' : 'Incorrect.'}
+          </span>
+          <div class="solution"><em>Solution:</em> ${questions[0].solution}</div>
+          <div><strong>Your answer:</strong> Slope: ${['Positive','Negative','Zero','Undefined'][answers.q0 !== null ? answers.q0 : 4]}</div>
+        </div>
+      `;
+      recapHTML += `<li><strong>Q1:</strong> ${questions[0].text}<br>Your answer: ${['Positive','Negative','Zero','Undefined'][answers.q0 !== null ? answers.q0 : 4]}<br><span class='${q0Correct ? 'correct' : 'incorrect'}'>${q0Correct ? 'Correct' : 'Incorrect'}</span></li>`;
+      if (q0Correct) score++;
+
+      // Question 2
+      const q1Correct = answers.q1 === questions[1].answer;
+      resultsHTML += `
+        <div>
+          <strong>Q2:</strong> 
+          <span class="${q1Correct ? 'correct' : 'incorrect'}">
+            ${q1Correct ? 'Correct!' : 'Incorrect.'}
+          </span>
+          <div class="solution"><em>Solution:</em> ${questions[1].solution}</div>
+          <div><strong>Your answer:</strong> Slope: ${['Positive','Negative','Zero','Undefined'][answers.q1 !== null ? answers.q1 : 4]}</div>
+        </div>
+      `;
+      recapHTML += `<li><strong>Q2:</strong> ${questions[1].text}<br>Your answer: ${['Positive','Negative','Zero','Undefined'][answers.q1 !== null ? answers.q1 : 4]}<br><span class='${q1Correct ? 'correct' : 'incorrect'}'>${q1Correct ? 'Correct' : 'Incorrect'}</span></li>`;
+      if (q1Correct) score++;
+
+      // Question 3
+      const q2Correct = Array.isArray(answers.q2) && answers.q2.length === questions[2].answer.length && answers.q2.every(val => questions[2].answer.includes(val));
+      resultsHTML += `
+        <div>
+          <strong>Q3:</strong> 
+          <span class="${q2Correct ? 'correct' : 'incorrect'}">
+            ${q2Correct ? 'Correct!' : 'Incorrect.'}
+          </span>
+          <div class="solution"><em>Solution:</em> ${questions[2].solution}</div>
+          <div><strong>Your answers:</strong> ${Array.isArray(answers.q2) ? answers.q2.map(i => questions[2].options[i]).join(', ') : ''}</div>
+        </div>
+      `;
+      recapHTML += `<li><strong>Q3:</strong> ${questions[2].text}<br>Your answers: ${Array.isArray(answers.q2) ? answers.q2.map(i => questions[2].options[i]).join(', ') : ''}<br><span class='${q2Correct ? 'correct' : 'incorrect'}'>${q2Correct ? 'Correct' : 'Incorrect'}</span></li>`;
+      if (q2Correct) score++;
+
+      // Question 4
+      const q3Correct = Array.isArray(answers.q3) && answers.q3.length === questions[3].answer.length && answers.q3.every(val => questions[3].answer.includes(val));
+      resultsHTML += `
+        <div>
+          <strong>Q4:</strong> 
+          <span class="${q3Correct ? 'correct' : 'incorrect'}">
+            ${q3Correct ? 'Correct!' : 'Incorrect.'}
+          </span>
+          <div class="solution"><em>Solution:</em> ${questions[3].solution}</div>
+          <div><strong>Your answers:</strong> ${Array.isArray(answers.q3) ? answers.q3.map(i => questions[3].options[i]).join(', ') : ''}</div>
+        </div>
+      `;
+      recapHTML += `<li><strong>Q4:</strong> ${questions[3].text}<br>Your answers: ${Array.isArray(answers.q3) ? answers.q3.map(i => questions[3].options[i]).join(', ') : ''}<br><span class='${q3Correct ? 'correct' : 'incorrect'}'>${q3Correct ? 'Correct' : 'Incorrect'}</span></li>`;
+      if (q3Correct) score++;
+
+      // Question 5
+      const q4Correct = answers.q4 === questions[4].answer;
+      resultsHTML += `
+        <div>
+          <strong>Q5:</strong> 
+          <span class="${q4Correct ? 'correct' : 'incorrect'}">
+            ${q4Correct ? 'Correct!' : 'Incorrect.'}
+          </span>
+          <div class="solution"><em>Solution:</em> ${questions[4].solution}</div>
+          <div><strong>Your answer:</strong> ${questions[4].options[answers.q4] || ''}</div>
+        </div>
+      `;
+      recapHTML += `<li><strong>Q5:</strong> ${questions[4].text}<br>Your answer: ${questions[4].options[answers.q4] || ''}<br><span class='${q4Correct ? 'correct' : 'incorrect'}'>${q4Correct ? 'Correct' : 'Incorrect'}</span></li>`;
+      if (q4Correct) score++;
+      recapHTML += "</ol>";
+      document.getElementById('results').innerHTML = `<div><strong>Your Score: ${score} / ${questions.length}</strong></div>` + resultsHTML + recapHTML;
+      document.getElementById('quiz-form').style.display = 'none';
+    });
+
+    // Initial render
+    renderQuestion(currentQuestion);
+  </script>
